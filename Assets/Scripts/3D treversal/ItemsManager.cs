@@ -147,6 +147,8 @@ public class ItemsManager : MonoBehaviour
             return;
 
         new GameObject("ShopController").AddComponent<ShopController>();
+
+        StartCoroutine(InitializeShelf());
     }
 
     private IEnumerator InitializeShelf()
