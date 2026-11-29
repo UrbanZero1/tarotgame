@@ -26,6 +26,22 @@ public class ItemsManager : MonoBehaviour
     [Header("Card Artwork")]
     [SerializeField] private CardArtTable cardArtTable;
 
+    public CardArtTable CardArt => cardArtTable;
+
+    public const int SLOT_MACHINE_COST = 150;
+    private const int TEST_CHIPS = 1000;
+
+    public bool TrySpendForSlotMachine()
+    {
+        if (ChipManager.Instance == null)
+        {
+            Debug.LogWarning("ChipManager not found!");
+            return false;
+        }
+
+        return ChipManager.Instance.SpendChips(SLOT_MACHINE_COST);
+    }
+
     [Header("Inventory UI")]
     [SerializeField] private GameObject inventoryCardPrefab;
 
@@ -108,13 +124,19 @@ public class ItemsManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        if (grantTestInventory && ChipManager.Instance == null)
+            new GameObject("ChipManager").AddComponent<ChipManager>();
+
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void Start()
     {
-        if (grantTestInventory)
+        if (grantTestInventory && Instance == this)
         {
+            if (ChipManager.Instance != null)
+                ChipManager.Instance.RewardChips(TEST_CHIPS);
+
             AddCard(TarotCardType.WheelOfFortune);
             AddCard(TarotCardType.TheMagician);
             AddCard(TarotCardType.TheHangedMan);
