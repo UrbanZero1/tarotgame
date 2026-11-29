@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public enum ItemType {
     CowboyHat,
     Cigar,
@@ -13,6 +15,17 @@ public enum ItemType {
 }
 
 public static class ItemTypeExtensions {
+    private const string ICON_TABLE_RESOURCE = "ItemArtTable";
+
+    private static CardArtTable iconTable;
+
+    public static Sprite GetIcon(this ItemType itemType) {
+        if (iconTable == null)
+            iconTable = Resources.Load<CardArtTable>(ICON_TABLE_RESOURCE);
+
+        return iconTable != null ? iconTable.GetCardArt(itemType.GetName()) : null;
+    }
+
     public static string GetName(this ItemType itemType) {
         switch (itemType) {
             case ItemType.CowboyHat:

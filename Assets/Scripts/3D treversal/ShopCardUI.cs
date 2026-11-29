@@ -1,100 +1,126 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 public class ShopCardUI : MonoBehaviour
 {
-    private TarotCardType cardType;
+    private ItemType itemType;
+    private int price;
+    private bool sold;
 
     private TMP_Text priceText;
-    private TMP_Text descriptionText;
+    private TMP_Text nameText;
     private Button buyButton;
     private Image cardImage;
+    private ChipManager subscribedChips;
 
-    public void Setup(TarotCardType type, int price)
+    public void Setup(ItemType item)
     {
-        cardType = type;
+        itemType = item;
+        price = item.GetPrice();
+        sold = false;
 
-        // Find the prefab's UI components automatically.
         priceText = FindChild<TMP_Text>("PriceText");
-        descriptionText = FindChild<TMP_Text>("DescriptionText");
         buyButton = FindChild<Button>("BuyButton");
         cardImage = FindChild<Image>("CardImage");
+        nameText = FindChild<TMP_Text>("NameText");
+
+        if (nameText == null)
+            nameText = RuntimeUI.CreateText(transform, "NameText", item.GetName(), 28f, new Vector2(0f, -112f), new Vector2(240f, 50f));
+        else
+            nameText.text = item.GetName();
 
         if (priceText != null)
-        {
             priceText.text = price + " Chips";
-        }
 
-        if (descriptionText != null)
+        Sprite icon = item.GetIcon();
+
+        if (cardImage != null && icon != null)
         {
-            descriptionText.text = cardType.GetDescription();
-        }
-
-        // Load the correct artwork if available.
-        Sprite artwork = Resources.Load<Sprite>(
-            "TarotCards/" + cardType.ToString()
-        );
-
-        if (cardImage != null && artwork != null)
-        {
-            cardImage.sprite = artwork;
+            cardImage.sprite = icon;
             cardImage.preserveAspect = true;
         }
-        else if (artwork == null)
+        else if (icon == null)
         {
-            Debug.LogWarning(
-                "Artwork not found for " + cardType);
+            Debug.LogWarning("Icon not found for " + item.GetName());
         }
 
         if (buyButton != null)
         {
             buyButton.onClick.RemoveAllListeners();
-            buyButton.onClick.AddListener(BuyCard);
+            buyButton.onClick.AddListener(BuyItem);
         }
         else
         {
             Debug.LogWarning("BuyButton not found!");
         }
+
+        if (subscribedChips == null && ChipManager.Instance != null)
+        {
+            subscribedChips = ChipManager.Instance;
+            subscribedChips.ChipsUpdate += OnChipsChanged;
+        }
+
+        Refresh();
     }
 
-    // Search child objects, including inactive children.
+    private void OnDestroy()
+    {
+        if (subscribedChips != null)
+            subscribedChips.ChipsUpdate -= OnChipsChanged;
+    }
+
+    private void OnChipsChanged(int amount)
+    {
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (buyButton == null)
+            return;
+
+        int chips = ChipManager.Instance != null ? ChipManager.Instance.CurrentChips : 0;
+        buyButton.interactable = !sold && chips >= price;
+
+        TMP_Text label = RuntimeUI.GetButtonLabel(buyButton);
+        if (label != null)
+            label.text = sold ? "SOLD" : "BUY";
+    }
+
     private T FindChild<T>(string objectName)
         where T : Component
     {
-        foreach (Transform child in
-            GetComponentsInChildren<Transform>(true))
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
         {
             if (child.name == objectName)
-            {
                 return child.GetComponent<T>();
-            }
         }
 
         return null;
     }
 
-    private void BuyCard()
+    private void BuyItem()
     {
+        if (sold)
+            return;
+
         if (ItemsManager.Instance == null)
         {
             Debug.LogWarning("ItemsManager not found!");
             return;
         }
 
-        bool success =
-            ItemsManager.Instance.BuyCard(cardType);
-
-        if (success)
+        if (ItemsManager.Instance.BuyItem(itemType))
         {
-            Debug.Log(
-                "Purchased: " + cardType.GetName());
+            sold = true;
+            Debug.Log("Purchased: " + itemType.GetName());
         }
         else
         {
-            Debug.LogWarning(
-                "Purchase failed: " + cardType.GetName());
+            Debug.LogWarning("Purchase failed: " + itemType.GetName());
         }
+
+        Refresh();
     }
 }

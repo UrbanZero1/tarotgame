@@ -625,20 +625,13 @@ public class ItemsManager : MonoBehaviour
         if (shopCardPrefab == null)
             return;
 
-        int maxCards = 3;
         int index = 0;
 
         float spacingX = 110f;
         float offsetY = 50f;
 
-        foreach (TarotCardType cardType in cardPrices.Keys)
+        foreach (ItemType item in PickShopItems(SHELF_ITEM_COUNT))
         {
-            if (!IsCardAvailable(cardType))
-                continue;
-
-            if (index >= maxCards)
-                break;
-
             GameObject card = Instantiate(
                 shopCardPrefab,
                 shelfCardContainer,
@@ -654,27 +647,7 @@ public class ItemsManager : MonoBehaviour
                 continue;
             }
 
-            cardUI.Setup(cardType, GetCardPrice(cardType));
-
-            // Apply artwork from the shared CardArtTable.
-            if (cardArtTable != null)
-            {
-                Sprite artwork = cardArtTable.GetCardArt(
-                    cardType.GetName()
-                );
-
-                if (artwork != null)
-                {
-                    Image cardImage = card.transform
-                        .Find("CardImage")?.GetComponent<Image>();
-
-                    if (cardImage != null)
-                    {
-                        cardImage.sprite = artwork;
-                        cardImage.preserveAspect = true;
-                    }
-                }
-            }
+            cardUI.Setup(item);
 
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -687,27 +660,35 @@ public class ItemsManager : MonoBehaviour
             index++;
         }
 
-        Debug.Log("Generated " + index + " shelf cards.");
+        Debug.Log("Generated " + index + " shelf items.");
     }
 
     // ============================
-    // AVAILABLE TEST CARDS
+    // SHOP STOCK
     // ============================
 
-    private bool IsCardAvailable(TarotCardType cardType)
-    {
-        switch (cardType)
-        {
-            case TarotCardType.WheelOfFortune:
-            case TarotCardType.TheMagician:
-            case TarotCardType.TheHangedMan:
-            case TarotCardType.TheHighPriestess:
-            case TarotCardType.TheStar:
-                return true;
+    private const int SHELF_ITEM_COUNT = 3;
 
-            default:
-                return false;
+    private List<ItemType> PickShopItems(int count)
+    {
+        List<ItemType> stock = new List<ItemType>();
+
+        foreach (ItemType item in System.Enum.GetValues(typeof(ItemType)))
+        {
+            if (!HasItem(item))
+                stock.Add(item);
         }
+
+        for (int i = stock.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (stock[i], stock[j]) = (stock[j], stock[i]);
+        }
+
+        if (stock.Count > count)
+            stock.RemoveRange(count, stock.Count - count);
+
+        return stock;
     }
 
     // ============================
@@ -768,11 +749,8 @@ public class ItemsManager : MonoBehaviour
             return;
         }
 
-        foreach (TarotCardType cardType in cardPrices.Keys)
+        foreach (ItemType item in PickShopItems(int.MaxValue))
         {
-            if (!IsCardAvailable(cardType))
-                continue;
-
             GameObject cardUI =
                 Instantiate(shopCardPrefab, cardContainer);
 
@@ -781,10 +759,7 @@ public class ItemsManager : MonoBehaviour
 
             if (cardComponent != null)
             {
-                cardComponent.Setup(
-                    cardType,
-                    GetCardPrice(cardType)
-                );
+                cardComponent.Setup(item);
             }
             else
             {

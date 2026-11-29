@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b8ee5265b3129440aef1fb4e4757018, type: 3}
+  m_Name: ItemArtTable
+  m_EditorClassIdentifier: Assembly-CSharp::CardArtTable
+  table:
+  - cardName: Cowboy Hat
+    cardArt: {fileID: 21300000, guid: 71bbad3d95be5c049a56e6de9a63351f, type: 3}
+  - cardName: Cigar
+    cardArt: {fileID: 21300000, guid: 600761038537b794bb83dd874895aa29, type: 3}
+  - cardName: Four Leaf Clover
+    cardArt: {fileID: 21300000, guid: c0ce6128641ac12428f88755dbdccd40, type: 3}
+  - cardName: Rabbit Foot
+    cardArt: {fileID: 21300000, guid: 3a11f49db1a3dbc49b093520902c1f30, type: 3}
+  - cardName: Sunglasses
+    cardArt: {fileID: 21300000, guid: a688120924697d849989f6dbd6c73276, type: 3}
+  - cardName: Gabagool
+    cardArt: {fileID: 21300000, guid: 524078b112da0694991cbe49cb6c1ebe, type: 3}
+  - cardName: Broken Chip
+    cardArt: {fileID: 21300000, guid: 4308d39b0d19fac4f875f1a0e139b995, type: 3}
+  - cardName: Golden Tooth
+    cardArt: {fileID: 21300000, guid: 66f065a97b7a864469639a75630a2656, type: 3}
+  - cardName: Tuxedo
+    cardArt: {fileID: 21300000, guid: 3e961b48b2ae9c0448380a763dc6fbc4, type: 3}
+  - cardName: Weighted Dice
+    cardArt: {fileID: 21300000, guid: be934eb5ba798da4b93d84acbc91839a, type: 3}
+  - cardName: Pack of Cigarettes
+    cardArt: {fileID: 21300000, guid: 8d147c6dac07fb249879e23a72fe1553, type: 3}
