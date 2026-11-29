@@ -1,4 +1,4 @@
-
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -56,8 +56,7 @@ public class ItemsManager : MonoBehaviour
 
     private Vector2 inventoryOpenPosition;
     private Vector2 inventoryClosedPosition;
-    private Vector2 inventoryButtonClosedPosition;
-    private Vector2 inventoryButtonOpenPosition;
+    private Coroutine inventoryAnimation;
     private TMPro.TMP_Text InventoryBtnText;
     private bool isInventoryOpen = false;
     private bool isInventoryAnimating = false;
@@ -163,6 +162,12 @@ public class ItemsManager : MonoBehaviour
     {
         shelfCardContainer = null;
 
+        if (inventoryAnimation != null)
+        {
+            StopCoroutine(inventoryAnimation);
+            inventoryAnimation = null;
+        }
+
         SetupInventory();
 
         if (scene.name != "Shop")
@@ -187,8 +192,6 @@ public class ItemsManager : MonoBehaviour
 
     public void SetupInventory()
     {
-      
-
         Transform root = FindSceneObject("inventoryRoot");
 
         if (root == null)
@@ -212,6 +215,13 @@ public class ItemsManager : MonoBehaviour
             Debug.LogWarning("Inventory UI objects not found!");
             return;
         }
+
+        // Do not calculate positions twice for the same scene UI.
+        if (inventoryPanel != null &&
+            inventoryPanel == panel.GetComponent<RectTransform>() &&
+            inventoryButton != null &&
+            inventoryButton == button.GetComponent<RectTransform>())
+            return;
 
         inventoryPanel = panel.GetComponent<RectTransform>();
         inventoryButton = button.GetComponent<RectTransform>();
@@ -239,25 +249,16 @@ public class ItemsManager : MonoBehaviour
             return;
         }
 
-        inventoryOpenPosition = inventoryPanel.anchoredPosition
-            + new Vector2(0f, -250f);
-        inventoryButtonClosedPosition = inventoryButton.anchoredPosition;
+        //inventoryOpenPosition = inventoryPanel.anchoredPosition
+        //    + new Vector2(0f, -250f);
+        inventoryOpenPosition = inventoryPanel.anchoredPosition;
 
         float slideDistance = inventoryPanel.rect.height + 0f;
-
-
 
         inventoryClosedPosition =
             inventoryOpenPosition + Vector2.up * slideDistance;
 
-        inventoryButtonOpenPosition =
-            inventoryButtonClosedPosition;
-            //+ Vector2.down * (slideDistance + TELLER_EXTRA_HEIGHT);
-
-
-
         inventoryPanel.anchoredPosition = inventoryClosedPosition;
-        inventoryButton.anchoredPosition = inventoryButtonClosedPosition;
 
         inventoryCanvasGroup.alpha = 0f;
         inventoryCanvasGroup.interactable = false;
@@ -289,7 +290,8 @@ public class ItemsManager : MonoBehaviour
             GenerateInventoryCards();
         }
 
-        StartCoroutine(AnimateInventory(!isInventoryOpen));
+        inventoryAnimation = StartCoroutine(
+            AnimateInventory(!isInventoryOpen));
     }
 
     private IEnumerator AnimateInventory(bool opening)
@@ -304,13 +306,9 @@ public class ItemsManager : MonoBehaviour
         inventoryCanvasGroup.blocksRaycasts = false;
 
         Vector2 panelStart = inventoryPanel.anchoredPosition;
-        Vector2 buttonStart = inventoryButton.anchoredPosition;
 
         Vector2 panelTarget =
             opening ? inventoryOpenPosition : inventoryClosedPosition;
-
-        Vector2 buttonTarget =
-            opening ? inventoryButtonOpenPosition : inventoryButtonClosedPosition;
 
         float elapsed = 0f;
 
@@ -327,14 +325,10 @@ public class ItemsManager : MonoBehaviour
             inventoryPanel.anchoredPosition =
                 Vector2.Lerp(panelStart, panelTarget, t);
 
-            inventoryButton.anchoredPosition =
-                Vector2.Lerp(buttonStart, buttonTarget, t);
-
             yield return null;
         }
 
         inventoryPanel.anchoredPosition = panelTarget;
-        inventoryButton.anchoredPosition = buttonTarget;
 
         isInventoryOpen = opening;
 
@@ -345,8 +339,8 @@ public class ItemsManager : MonoBehaviour
 
         inventoryButtonComponent.interactable = true;
         isInventoryAnimating = false;
+        inventoryAnimation = null;
     }
-
 
     public void GenerateInventoryCards()
     {
@@ -414,12 +408,80 @@ public class ItemsManager : MonoBehaviour
             if (rect != null)
                 rect.localScale = Vector3.one;
         }
+
+        // NEW: Generate owned passive items.
+        GenerateInventoryItems();
     }
 
+    // ============================
+    // NEW: PASSIVE ITEM INVENTORY UI
+    // ============================
+
+    private void GenerateInventoryItems()
+    {
+        foreach (ItemType itemType in ownedItems)
+        {
+            GameObject item = Instantiate(
+                inventoryCardPrefab,
+                inventoryCardContainer,
+                false
+            );
+
+            item.name = itemType.GetName();
+
+            Image itemImage = item.GetComponent<Image>();
+
+            if (itemImage != null)
+            {
+                Sprite itemSprite = itemType.GetIcon();
+
+                itemImage.sprite = itemSprite;
+                itemImage.preserveAspect = true;
+
+                if (itemSprite == null)
+                {
+                    Debug.LogWarning(
+                        "Inventory artwork not found for " +
+                        itemType.GetName()
+                    );
+                }
+            }
+
+            Transform quantityObject =
+                item.transform.Find("QuantityText");
+
+            if (quantityObject != null)
+                quantityObject.gameObject.SetActive(false);
+
+            // NEW: Display passive item name.
+            TMP_Text nameText = RuntimeUI.CreateText(
+                item.transform,
+                "ItemName",
+                itemType.GetName(),
+                20f,
+                new Vector2(0f, -110f),
+                new Vector2(200f, 40f)
+            );
+
+            nameText.alignment = TextAlignmentOptions.Center;
+            nameText.color = Color.white;
+            nameText.raycastTarget = false;
+
+            RectTransform rect =
+                item.GetComponent<RectTransform>();
+
+            if (rect != null)
+                rect.localScale = Vector3.one;
+        }
+    }
 
     public bool AddCard(TarotCardType cardType)
     {
         ownedCards.Add(cardType);
+
+        // NEW: Refresh inventory after receiving a Tarot card.
+        GenerateInventoryCards();
+
         return true;
     }
 
@@ -437,6 +499,10 @@ public class ItemsManager : MonoBehaviour
         }
 
         Debug.Log("Removed one " + cardType);
+
+        // NEW: Refresh inventory after consuming a Tarot card.
+        GenerateInventoryCards();
+
         return true;
     }
 
@@ -449,6 +515,9 @@ public class ItemsManager : MonoBehaviour
     {
         ownedCards.Clear();
         ownedItems.Clear();
+
+        // NEW: Refresh inventory after resetting.
+        GenerateInventoryCards();
     }
 
     public bool AddItem(ItemType itemType)
@@ -457,6 +526,10 @@ public class ItemsManager : MonoBehaviour
             return false;
 
         ownedItems.Add(itemType);
+
+        // NEW: Refresh inventory after receiving a passive item.
+        GenerateInventoryCards();
+
         return true;
     }
 

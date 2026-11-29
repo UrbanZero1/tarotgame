@@ -13,9 +13,14 @@ public class ShopController : MonoBehaviour
     private TMP_Text resultText;
     private TMP_Text chipText;
 
+  
+    private Sprite purpleButtonSprite;
+
     private void Start()
     {
         RuntimeUI.EnsureEventSystem();
+
+        purpleButtonSprite = Resources.Load<Sprite>("BtnPurple_variant");
 
         Canvas canvas = RuntimeUI.CreateCanvas("ShopCanvas", 100);
         canvas.transform.SetParent(transform, false);
@@ -28,6 +33,9 @@ public class ShopController : MonoBehaviour
 
         nextTableButton = RuntimeUI.CreateButton(canvas.transform, "NextTable", "Next Table", new Vector2(700f, -470f), new Vector2(420f, 90f), new Color(0.2f, 0.45f, 0.75f, 1f), 38f);
         nextTableButton.onClick.AddListener(() => SceneManager.LoadScene(TABLE_SELECT_SCENE));
+
+      
+        ApplyButtonStyle(nextTableButton);
 
         GameObject screenPlane = GameObject.Find("ScreenPlane");
         if (screenPlane != null && ItemsManager.Instance != null)
@@ -71,6 +79,9 @@ public class ShopController : MonoBehaviour
         spinButton = RuntimeUI.CreateButton(canvas.transform, "Spin", $"Spin ({ItemsManager.SLOT_MACHINE_COST} chips)", position, new Vector2(360f, 90f), new Color(0.75f, 0.2f, 0.2f, 1f), 36f);
         spinButton.onClick.AddListener(Spin);
 
+
+        ApplyButtonStyle(spinButton);
+
         resultText = RuntimeUI.CreateText(canvas.transform, "SpinResult", "", 34f, position + new Vector2(0f, -85f), new Vector2(700f, 50f));
     }
 
@@ -105,6 +116,10 @@ public class ShopController : MonoBehaviour
     private void OnLanded(TarotCardType result)
     {
         ItemsManager.Instance.AddCard(result);
+
+      
+        ItemsManager.Instance.GenerateInventoryCards();
+
         resultText.text = $"You won {result.GetName()}!";
         Refresh();
     }
@@ -122,5 +137,16 @@ public class ShopController : MonoBehaviour
 
         if (nextTableButton != null)
             nextTableButton.interactable = !spinning;
+    }
+
+   
+    private void ApplyButtonStyle(Button button)
+    {
+        if (button == null || purpleButtonSprite == null)
+            return;
+
+        button.image.sprite = purpleButtonSprite;
+        button.image.color = Color.white;
+        button.image.type = Image.Type.Simple;
     }
 }
