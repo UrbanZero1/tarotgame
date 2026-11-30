@@ -15,6 +15,11 @@ public class ItemsManager : MonoBehaviour
     // INVENTORY VARIABLES
     // ============================
 
+
+    private Button tarotTabBtn;
+    private Button itemsTabBtn;
+
+    private bool ShowingItems = false;
     private List<TarotCardType> ownedCards = new List<TarotCardType>();
 
     private List<ItemType> ownedItems = new List<ItemType>();
@@ -273,6 +278,23 @@ public class ItemsManager : MonoBehaviour
         inventoryButtonComponent.onClick.RemoveListener(ToggleInventory);
         inventoryButtonComponent.onClick.AddListener(ToggleInventory);
 
+        tarotTabBtn = panel.Find("TarotTab")?.GetComponent<Button>();
+        itemsTabBtn = panel.Find("ItemsTab")?.GetComponent<Button>();
+
+        ShowingItems = false;
+
+        if (tarotTabBtn != null)
+        {
+            tarotTabBtn.onClick.RemoveListener(ShowTarotCards);
+            tarotTabBtn.onClick.AddListener(ShowTarotCards);
+        }
+
+        if (itemsTabBtn != null)
+        {
+            itemsTabBtn.onClick.RemoveListener(ShowItems);
+            itemsTabBtn.onClick.AddListener(ShowItems);
+        }
+
         Debug.Log("Inventory UI found successfully!");
     }
 
@@ -292,6 +314,26 @@ public class ItemsManager : MonoBehaviour
 
         inventoryAnimation = StartCoroutine(
             AnimateInventory(!isInventoryOpen));
+    }
+
+    private void ShowTarotCards()
+    {
+        ShowingItems = false;
+
+        tarotTabBtn.interactable = false;
+        itemsTabBtn.interactable = true;
+
+        GenerateInventoryCards();
+    }
+
+    private void ShowItems()
+    {
+        ShowingItems = true;
+
+        tarotTabBtn.interactable = true;
+        itemsTabBtn.interactable = false;
+
+        GenerateInventoryCards();
     }
 
     private IEnumerator AnimateInventory(bool opening)
@@ -357,6 +399,12 @@ public class ItemsManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
+        if(ShowingItems)
+        {
+            GenerateInventoryItems();
+            return;
+        }
+
         // Count copies of each card.
         Dictionary<TarotCardType, int> cardCounts =
             new Dictionary<TarotCardType, int>();
@@ -409,8 +457,7 @@ public class ItemsManager : MonoBehaviour
                 rect.localScale = Vector3.one;
         }
 
-        // NEW: Generate owned passive items.
-        GenerateInventoryItems();
+        
     }
 
     // ============================
