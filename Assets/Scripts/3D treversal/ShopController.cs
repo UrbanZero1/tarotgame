@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public class ShopController : MonoBehaviour
 {
     private const string TABLE_SELECT_SCENE = "TableSelect";
+    private const string NEXT_TABLE_BUTTON_NAME = "NextTableButton";
+    private const string SPIN_BUTTON_NAME = "SpinButton";
 
     private SlotMachineReel reel;
     private Button spinButton;
@@ -13,14 +15,9 @@ public class ShopController : MonoBehaviour
     private TMP_Text resultText;
     private TMP_Text chipText;
 
-  
-    private Sprite purpleButtonSprite;
-
     private void Start()
     {
         RuntimeUI.EnsureEventSystem();
-
-        purpleButtonSprite = Resources.Load<Sprite>("BtnPurple_variant");
 
         Canvas canvas = RuntimeUI.CreateCanvas("ShopCanvas", 100);
         canvas.transform.SetParent(transform, false);
@@ -31,20 +28,30 @@ public class ShopController : MonoBehaviour
         chipText.rectTransform.pivot = Vector2.zero;
         chipText.rectTransform.anchoredPosition = new Vector2(40f, 30f);
 
-        nextTableButton = RuntimeUI.CreateButton(canvas.transform, "NextTable", "Next Table", new Vector2(700f, -470f), new Vector2(420f, 90f), new Color(0.2f, 0.45f, 0.75f, 1f), 38f);
-        nextTableButton.onClick.AddListener(() => SceneManager.LoadScene(TABLE_SELECT_SCENE));
+        nextTableButton = FindSceneButton(NEXT_TABLE_BUTTON_NAME);
+        if (nextTableButton != null)
+            nextTableButton.onClick.AddListener(() => SceneManager.LoadScene(TABLE_SELECT_SCENE));
 
-      
-        ApplyButtonStyle(nextTableButton);
+        spinButton = FindSceneButton(SPIN_BUTTON_NAME);
 
         GameObject screenPlane = GameObject.Find("ScreenPlane");
         if (screenPlane != null && ItemsManager.Instance != null)
         {
             reel = screenPlane.AddComponent<SlotMachineReel>();
             reel.Build(ItemsManager.Instance.CardArt);
+        }
 
-            if (reel.IsBuilt)
-                BuildSpinControls(canvas, screenPlane.transform.parent);
+        if (spinButton != null)
+        {
+            if (reel != null && reel.IsBuilt)
+            {
+                spinButton.onClick.AddListener(Spin);
+                resultText = RuntimeUI.CreateText(spinButton.transform, "SpinResult", "", 34f, new Vector2(0f, -85f), new Vector2(700f, 50f));
+            }
+            else
+            {
+                spinButton.gameObject.SetActive(false);
+            }
         }
 
         if (ChipManager.Instance != null)
@@ -64,41 +71,16 @@ public class ShopController : MonoBehaviour
         Refresh();
     }
 
-    private void BuildSpinControls(Canvas canvas, Transform machine)
+    private static Button FindSceneButton(string objectName)
     {
-        Vector2 position = new Vector2(0f, -330f);
-
-        Camera camera = Camera.main;
-        if (camera != null && TryGetMachineBottom(machine, out Vector3 bottom))
+        foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            Vector3 screenPoint = camera.WorldToScreenPoint(bottom);
-            if (screenPoint.z > 0f && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform, (Vector2)screenPoint, null, out Vector2 local))
-                position = local + new Vector2(0f, -80f);
+            if (button.gameObject.name == objectName)
+                return button;
         }
 
-        spinButton = RuntimeUI.CreateButton(canvas.transform, "Spin", $"Spin ({ItemsManager.SLOT_MACHINE_COST} chips)", position, new Vector2(360f, 90f), new Color(0.75f, 0.2f, 0.2f, 1f), 36f);
-        spinButton.onClick.AddListener(Spin);
-
-
-        ApplyButtonStyle(spinButton);
-
-        resultText = RuntimeUI.CreateText(canvas.transform, "SpinResult", "", 34f, position + new Vector2(0f, -85f), new Vector2(700f, 50f));
-    }
-
-    private static bool TryGetMachineBottom(Transform machine, out Vector3 bottom)
-    {
-        bottom = Vector3.zero;
-        if (machine == null) return false;
-
-        Renderer[] renderers = machine.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return false;
-
-        Bounds bounds = renderers[0].bounds;
-        for (int i = 1; i < renderers.Length; i++)
-            bounds.Encapsulate(renderers[i].bounds);
-
-        bottom = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
-        return true;
+        Debug.LogWarning($"ShopController could not find a button named {objectName} in the scene.");
+        return null;
     }
 
     private void Spin()
@@ -137,16 +119,5 @@ public class ShopController : MonoBehaviour
 
         if (nextTableButton != null)
             nextTableButton.interactable = !spinning;
-    }
-
-   
-    private void ApplyButtonStyle(Button button)
-    {
-        if (button == null || purpleButtonSprite == null)
-            return;
-
-        button.image.sprite = purpleButtonSprite;
-        button.image.color = Color.white;
-        button.image.type = Image.Type.Simple;
     }
 }
