@@ -16,6 +16,9 @@ public class ItemsManager : MonoBehaviour
     // ============================
 
 
+    [SerializeField] private Sprite openInventorySprite;
+    [SerializeField] private Sprite closeInventorySprite;
+
     private Button tarotTabBtn;
     private Button itemsTabBtn;
 
@@ -148,7 +151,7 @@ public class ItemsManager : MonoBehaviour
 
             foreach (ItemType item in startingItems)
                 AddItem(item);
-        }
+        } 
 
         // Also support starting directly in the inventory scene.
         SetupInventory();
@@ -323,6 +326,9 @@ public class ItemsManager : MonoBehaviour
         tarotTabBtn.interactable = false;
         itemsTabBtn.interactable = true;
 
+        tarotTabBtn.image.sprite = closeInventorySprite;
+        itemsTabBtn.image.sprite = openInventorySprite;
+
         GenerateInventoryCards();
     }
 
@@ -332,6 +338,9 @@ public class ItemsManager : MonoBehaviour
 
         tarotTabBtn.interactable = true;
         itemsTabBtn.interactable = false;
+
+        tarotTabBtn.image.sprite = openInventorySprite;
+        itemsTabBtn.image.sprite = closeInventorySprite;
 
         GenerateInventoryCards();
     }
@@ -378,6 +387,9 @@ public class ItemsManager : MonoBehaviour
         inventoryCanvasGroup.interactable = opening;
         inventoryCanvasGroup.blocksRaycasts = opening;
         inventoryButtonText.text = opening ? "Close Inventory" : "Inventory";
+
+        inventoryButtonComponent.image.sprite =
+    opening ? closeInventorySprite : openInventorySprite;
 
         inventoryButtonComponent.interactable = true;
         isInventoryAnimating = false;
