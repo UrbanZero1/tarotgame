@@ -20,6 +20,11 @@ public class MainMenuController : MonoBehaviour
     private GameObject howToPlayPanel;
     private GameObject optionsPanel;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip startGameClip;
+    [SerializeField] private AudioClip buttonClickClip;
+
+
     private void Start()
     {
         AudioListener.volume = PlayerPrefs.GetFloat(VOLUME_KEY, 1f);
@@ -29,13 +34,13 @@ public class MainMenuController : MonoBehaviour
         howToPlayPanel = BuildHowToPlayPanel(canvas.transform);
         optionsPanel = BuildOptionsPanel(canvas.transform);
 
-        HookButton("start", StartRun);
-        HookButton("How To Play", () => howToPlayPanel.SetActive(true));
-        HookButton("Options", () => optionsPanel.SetActive(true));
+        HookButton("start", StartRun, startGameClip);
+        HookButton("How To Play", () => howToPlayPanel.SetActive(true), buttonClickClip);
+        HookButton("Options", () => optionsPanel.SetActive(true), buttonClickClip);
         HookButton("Quit", Quit);
     }
 
-    private static void HookButton(string objectName, UnityEngine.Events.UnityAction action)
+    private static void HookButton(string objectName, UnityEngine.Events.UnityAction action, AudioClip clickClip = null)
     {
         GameObject target = GameObject.Find(objectName);
         if (target == null)
@@ -46,7 +51,17 @@ public class MainMenuController : MonoBehaviour
 
         Button button = target.GetComponent<Button>();
         button.onClick.RemoveAllListeners();
-        button.onClick.AddListener(action);
+        //button.onClick.AddListener(action);
+        
+        button.onClick.AddListener(() =>
+        {
+            if (SoundFXManager.instance != null && clickClip != null)
+            {
+
+                SoundFXManager.instance.PlaySound(clickClip, button.transform);
+            }
+            action.Invoke();
+        });
     }
 
     private void StartRun()
