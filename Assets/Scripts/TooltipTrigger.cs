@@ -17,6 +17,10 @@ public class TooltipTrigger : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             tooltip.Show(text);
     }
 
+    public void SetTooltip(UITooltip newTooltip) {
+        tooltip = newTooltip;
+    }
+
     public void OnPointerEnter(PointerEventData eventData) {
         if (tooltip == null || string.IsNullOrEmpty(text)) return;
 
