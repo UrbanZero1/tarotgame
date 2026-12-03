@@ -69,6 +69,24 @@ public class ItemsManager : MonoBehaviour
     private bool isInventoryOpen = false;
     private bool isInventoryAnimating = false;
 
+    [Header("inventory SFX")]
+    [SerializeField] private AudioClip inventorySFX;
+    [SerializeField] private AudioClip tabSwichingSFX;
+
+    [Header("Shop SFX")]
+    [SerializeField] private AudioClip coinSFX;
+    [SerializeField] private AudioClip slotMachineSFX;
+    [SerializeField] private AudioClip winningCardSFX;
+    [SerializeField] private AudioClip itemPurchaseSFX;
+
+    public AudioClip TabSwitchingSFX => tabSwichingSFX;
+    public AudioClip CoinSFX => coinSFX;
+    public AudioClip SlotMachineSFX => slotMachineSFX;
+    public AudioClip WinningCardSFX => winningCardSFX;
+    public AudioClip ItemPurchaseSFX => itemPurchaseSFX;
+
+
+
     // ============================
     // SHOP VARIABLES
     // ============================
@@ -303,6 +321,11 @@ public class ItemsManager : MonoBehaviour
 
     public void ToggleInventory()
     {
+        if (SoundFXManager.instance != null && inventorySFX != null)
+        {
+            SoundFXManager.instance.PlaySound(inventorySFX, transform);
+        }
+
         if (isInventoryAnimating ||
             inventoryPanel == null ||
             inventoryButton == null ||
@@ -329,6 +352,11 @@ public class ItemsManager : MonoBehaviour
         tarotTabBtn.image.sprite = closeInventorySprite;
         itemsTabBtn.image.sprite = openInventorySprite;
 
+        if (SoundFXManager.instance != null && tabSwichingSFX != null)
+        {
+            SoundFXManager.instance.PlaySound(tabSwichingSFX, transform);
+        }
+
         GenerateInventoryCards();
     }
 
@@ -341,6 +369,11 @@ public class ItemsManager : MonoBehaviour
 
         tarotTabBtn.image.sprite = openInventorySprite;
         itemsTabBtn.image.sprite = closeInventorySprite;
+
+        if (SoundFXManager.instance != null && tabSwichingSFX != null)
+        {
+            SoundFXManager.instance.PlaySound(tabSwichingSFX, transform);
+        }
 
         GenerateInventoryCards();
     }

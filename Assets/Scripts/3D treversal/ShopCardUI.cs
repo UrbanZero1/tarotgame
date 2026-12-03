@@ -136,6 +136,14 @@ public class ShopCardUI : MonoBehaviour
         if (ItemsManager.Instance.BuyItem(itemType))
         {
             sold = true;
+
+            if (SoundFXManager.instance != null &&
+         ItemsManager.Instance.ItemPurchaseSFX != null)
+            {
+                SoundFXManager.instance.PlaySound(
+                    ItemsManager.Instance.ItemPurchaseSFX,
+                    transform);
+            }
             Debug.Log("Purchased: " + itemType.GetName());
         }
         else

@@ -1,3 +1,4 @@
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,6 +13,10 @@ public class TableSelectController : MonoBehaviour
 
     private TMP_Text chipText;
 
+    // NEW: Audio
+    [Header("Audio")]
+    [SerializeField] private AudioClip enterTableSFX;
+
     private void Start()
     {
         if (!RunData.IsActive)
@@ -23,13 +28,15 @@ public class TableSelectController : MonoBehaviour
             SetupTable(i);
 
         GameObject chipObject = GameObject.Find("ChipText");
+
         if (chipObject != null)
             chipText = chipObject.GetComponent<TMP_Text>();
 
         if (ChipManager.Instance != null)
             ChipManager.Instance.ChipsUpdate += OnChipsChanged;
 
-        OnChipsChanged(ChipManager.Instance != null ? ChipManager.Instance.CurrentChips : 0);
+        OnChipsChanged(ChipManager.Instance != null
+            ? ChipManager.Instance.CurrentChips : 0);
     }
 
     private void OnDestroy()
@@ -47,9 +54,11 @@ public class TableSelectController : MonoBehaviour
     private static void SetText(string objectName, string text)
     {
         GameObject target = GameObject.Find(objectName);
+
         if (target == null) return;
 
         TMP_Text label = target.GetComponent<TMP_Text>();
+
         if (label != null)
             label.text = text;
     }
@@ -58,6 +67,7 @@ public class TableSelectController : MonoBehaviour
     {
         GameObject table = GameObject.Find($"Table {index + 1}");
         GameObject playObject = GameObject.Find($"Play Button {index + 1}");
+
         if (table == null || playObject == null)
         {
             Debug.LogWarning($"Table {index + 1} UI not found!");
@@ -65,23 +75,28 @@ public class TableSelectController : MonoBehaviour
         }
 
         TableInfo info = RunData.GetTable(index);
+
         bool cleared = index < RunData.CurrentTable;
         bool current = index == RunData.CurrentTable;
 
         Button tableButton = table.GetComponent<Button>();
+
         if (tableButton != null)
             tableButton.transition = Selectable.Transition.None;
 
         Color tint = cleared ? clearedColor : current ? Color.white : lockedColor;
+
         foreach (Image image in table.GetComponentsInChildren<Image>())
             image.color = tint;
 
         TMP_Text tableLabel = table.GetComponentInChildren<TMP_Text>();
+
         if (tableLabel != null)
             tableLabel.text = info.name;
 
         Button playButton = playObject.GetComponent<Button>();
         TMP_Text playLabel = playObject.GetComponentInChildren<TMP_Text>();
+
         playButton.interactable = current;
         playButton.onClick.RemoveAllListeners();
         playButton.onClick.AddListener(PlayTable);
@@ -96,6 +111,19 @@ public class TableSelectController : MonoBehaviour
 
     private void PlayTable()
     {
+        //Play Enter Table SFX
+        if (SoundFXManager.instance != null &&
+            enterTableSFX != null)
+        {
+            AudioSource audio = SoundFXManager.instance.PlaySound(
+                enterTableSFX,
+                transform);
+
+            // Allow sound to finish after changing scenes
+            if (audio != null)
+                DontDestroyOnLoad(audio.gameObject);
+        }
+
         RunData.PrepareTable();
         SceneManager.LoadScene(CARD_GAME_SCENE);
     }

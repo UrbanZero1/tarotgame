@@ -716,12 +716,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6211d64e23cf2ee4899be9639032f9c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemsManager
-  openInventorySprite: {fileID: 0}
-  closeInventorySprite: {fileID: 0}
+  openInventorySprite: {fileID: 21300000, guid: 250d8eede1c85604aba071a5fa8160ce, type: 3}
+  closeInventorySprite: {fileID: 21300000, guid: ca691f65bbbefaa4699f1a6944911b55, type: 3}
   grantTestInventory: 0
   startingItems: 0a000000
   cardArtTable: {fileID: 11400000, guid: 5d0b7c3e91a44f6a8c2e17b4f3a90d62, type: 2}
   inventoryCardPrefab: {fileID: 6190172743932960450, guid: 28bcea282e0697945a562ed2329e82ab, type: 3}
+  inventorySFX: {fileID: 8300000, guid: b282644bcd2e32440835327c6c895eb2, type: 3}
+  tabSwichingSFX: {fileID: 8300000, guid: d638fe9bcdfa7bf45a62211911e8611a, type: 3}
+  coinSFX: {fileID: 0}
+  slotMachineSFX: {fileID: 0}
+  winningCardSFX: {fileID: 0}
+  itemPurchaseSFX: {fileID: 0}
 --- !u!114 &419706182343754709
 MonoBehaviour:
   m_ObjectHideFlags: 0

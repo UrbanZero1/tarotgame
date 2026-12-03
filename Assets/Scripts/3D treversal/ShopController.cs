@@ -30,7 +30,7 @@ public class ShopController : MonoBehaviour
 
         nextTableButton = FindSceneButton(NEXT_TABLE_BUTTON_NAME);
         if (nextTableButton != null)
-            nextTableButton.onClick.AddListener(() => SceneManager.LoadScene(TABLE_SELECT_SCENE));
+            nextTableButton.onClick.AddListener(NextTable);
 
         spinButton = FindSceneButton(SPIN_BUTTON_NAME);
 
@@ -59,7 +59,18 @@ public class ShopController : MonoBehaviour
 
         Refresh();
     }
+    private void NextTable()
+    {
+        if (SoundFXManager.instance != null &&
+            ItemsManager.Instance != null)
+        {
+            SoundFXManager.instance.PlaySound(
+                ItemsManager.Instance.TabSwitchingSFX,
+                transform);
+        }
 
+        SceneManager.LoadScene(TABLE_SELECT_SCENE);
+    }
     private void OnDestroy()
     {
         if (ChipManager.Instance != null)
@@ -87,6 +98,13 @@ public class ShopController : MonoBehaviour
     {
         if (reel == null || reel.IsSpinning || ItemsManager.Instance == null) return;
         if (!ItemsManager.Instance.TrySpendForSlotMachine()) return;
+        
+        if (SoundFXManager.instance != null)
+        {
+            SoundFXManager.instance.PlaySound
+                (ItemsManager.Instance.CoinSFX,
+                transform);
+        }
 
         TarotCardType result = reel.Cards[Random.Range(0, reel.Cards.Count)];
 
