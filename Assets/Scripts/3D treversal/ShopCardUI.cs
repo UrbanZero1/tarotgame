@@ -45,6 +45,8 @@ public class ShopCardUI : MonoBehaviour
             Debug.LogWarning("Icon not found for " + item.GetName());
         }
 
+        SetupTooltip(item);
+
         if (buyButton != null)
         {
             buyButton.onClick.RemoveAllListeners();
@@ -62,6 +64,26 @@ public class ShopCardUI : MonoBehaviour
         }
 
         Refresh();
+    }
+
+    private void SetupTooltip(ItemType item)
+    {
+        TooltipTrigger trigger = FindChild<TooltipTrigger>("CardImage");
+        if (trigger == null)
+        {
+            Debug.LogWarning("TooltipTrigger not found on CardImage!");
+            return;
+        }
+
+        UITooltip tooltip = FindFirstObjectByType<UITooltip>(FindObjectsInactive.Include);
+        if (tooltip == null)
+        {
+            Debug.LogWarning("UITooltip not found in the scene!");
+            return;
+        }
+
+        trigger.SetTooltip(tooltip);
+        trigger.SetText(item.GetDescription());
     }
 
     private void OnDestroy()
