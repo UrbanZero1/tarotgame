@@ -600,6 +600,8 @@ public class ItemsManager : MonoBehaviour
 
     public List<TarotCardType> GetOwnedCards()
     {
+        if (ownedCards == null)
+            return new List<TarotCardType>();
         return new List<TarotCardType>(ownedCards);
     }
 
