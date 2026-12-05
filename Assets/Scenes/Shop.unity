@@ -3907,6 +3907,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: inventoryRoot
       objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -242
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -68
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

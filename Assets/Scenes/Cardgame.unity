@@ -571,6 +571,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: inventoryRoot
       objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -246
+      objectReference: {fileID: 0}
+    - target: {fileID: 6451692845931028618, guid: 79d04d4957673c34984f669a67f34502, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -58
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2203,6 +2227,7 @@ MonoBehaviour:
   cardFlipAnimationDuration: 0.3
   cardFlipAnimationStagger: 0.08
   singleCardDealClip: {fileID: 8300000, guid: 7bde2d4e389b77d4e825afe93cbeef41, type: 3}
+  cardFlipClip: {fileID: 8300000, guid: 0c3a1bc3d67524d45b571b9392825664, type: 3}
   zoneViews:
   - zone: 0
     anchor: {fileID: 397713157}

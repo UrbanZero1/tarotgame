@@ -32,6 +32,7 @@ public partial class GameManager : MonoBehaviour
 
     [Header("Audio")]
     [SerializeField] private AudioClip singleCardDealClip;
+    [SerializeField] private AudioClip cardFlipClip;
 
 
     [Header("Zone Views")]
@@ -1018,6 +1019,9 @@ public partial class GameManager : MonoBehaviour
             onComplete?.Invoke();
             yield break;
         }
+
+        if (SoundFXManager.instance != null)
+            SoundFXManager.instance.PlaySound(cardFlipClip, visual.transform);
 
         visual.PlayFlip(facedown, cardFlipAnimationDuration, onComplete);
     }
